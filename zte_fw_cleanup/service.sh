@@ -18,5 +18,6 @@ done
 
 sleep 30   # settle a little after boot_completed so iptables is usable
 
-/system/bin/sh "$MODDIR/run.sh"
+/system/bin/sh "$MODDIR/run.sh" boot
+/system/bin/sh "$MODDIR/monitor.sh" >/dev/null 2>&1 &
 exit 0

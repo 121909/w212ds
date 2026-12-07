@@ -16,9 +16,11 @@ TMP_LOG="$LOG_FILE.tmp"
 # Timestamp; drop to a literal when date is unavailable.
 TS=$(date '+%Y-%m-%d %H:%M:%S' 2>/dev/null || echo 'unknown')
 
+REASON="${1:-manual}"
+
 # New section (paragraph-separated by a trailing blank line).
 {
-    echo "===== $TS ====="
+    echo "===== $TS [$REASON] ====="
     /system/bin/sh "$MODDIR/cleanup.sh"
     echo "rc=$?"
     echo
@@ -29,7 +31,7 @@ TS=$(date '+%Y-%m-%d %H:%M:%S' 2>/dev/null || echo 'unknown')
 if [ -f "$LOG_FILE" ]; then
     cat "$LOG_FILE" >> "$TMP_LOG"
 fi
-awk 'BEGIN{RS="";ORS="\n\n"} { a[++n]=$0 } END{ for(i=n-4;i<=n;i++) if(i>=1) print a[i] }' \
+awk 'BEGIN{RS="";ORS="\n\n"} { a[++n]=$0 } END{ limit=(n<5?n:5); for(i=1;i<=limit;i++) print a[i] }' \
     "$TMP_LOG" > "$LOG_FILE" 2>/dev/null || cp "$TMP_LOG" "$LOG_FILE"
 rm -f "$TMP_LOG"
 

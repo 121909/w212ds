@@ -24,7 +24,10 @@ read_config() {
   FULL_SEP=0
   FULL_DROP_CLOSE=0
   [ -r "$CONFIG_FILE" ] || return 0
+  CR=$(printf '\r')
   while IFS='=' read -r key value; do
+    key="${key%$CR}"
+    value="${value%$CR}"
     case "$key" in
       SEP_ON_USB) [ "$value" = "0" ] && SEP_ON_USB=0 ;;
       CHARGER_MODE) case "$value" in 1|2) CHARGER_MODE="$value" ;; esac ;;
@@ -109,8 +112,9 @@ apply_once() {
             set_switch 1 && log "insert conn=CHARGER sep=1 (mode=instant)"
             ;;
           2)
-            # Fresh insertion starts a fresh latch session; tick owns the switch.
+            # Fresh insertion starts a fresh latch session; evaluate threshold immediately.
             TH_LATCH=0
+            threshold_tick
             ;;
           *)
             set_switch 0 && log "insert conn=CHARGER sep=0 (mode=off)"
@@ -134,9 +138,9 @@ apply_once() {
 # 2. Threshold mode (CHARGER_MODE=2): only while a CHARGER is attached,
 #    per AUTO_CLOSE semantics. Unplug handling lives in service.sh's loop.
 threshold_tick() {
-  read_config
   module_enabled || return 0
   [ "$(cat "$USB_ONLINE_NODE" 2>/dev/null)" = "1" ] || return 0
+  read_config
   capacity="$(cat "$CAPACITY_NODE" 2>/dev/null)"
   case "$capacity" in ''|*[!0-9]*) return 0 ;; esac
 

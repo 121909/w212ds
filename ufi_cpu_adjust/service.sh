@@ -6,6 +6,12 @@ CONFIG=$MODDIR/config.sh
 [ -f "$CONFIG" ] || exit 0
 . "$CONFIG"
 
+# 等待系统启动完成，避免被开机阶段 powerhal 覆盖调节器配置
+until [ "$(getprop sys.boot_completed)" = "1" ]; do
+    sleep 5
+done
+sleep 5
+
 # 1. 核心开关 (绝不关闭 CPU0)
 i=0
 for s in $CORE_SWITCH; do
